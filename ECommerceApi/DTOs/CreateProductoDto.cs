@@ -7,15 +7,15 @@ namespace ECommerceApi.DTOs
     public class CreateProductoDto
     {
 
-        [Required]
-        [MaxLength(100)]
+       
+        
         public string Nombre { get; set; }
-        [MaxLength(500)]
-        public string Descripcion { get; set; }
-        [Range(0.01, 1000000)]
-        [Column(TypeName = "decimal(12,3)")]
+       
+        public string? Descripcion { get; set; }
+        
+        
         public decimal Precio { get; set; }
-        [Range(0, int.MaxValue)]
+        
         public int stock { get; set; }
 
 

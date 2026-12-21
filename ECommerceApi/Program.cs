@@ -1,7 +1,7 @@
 using ECommerceApi.Data;
 using Microsoft.EntityFrameworkCore;
 using FluentValidation;
-using FluentValidation.AspNetCore;
+using ECommerceApi.DTOs;
 //=======================================
 // PUNTO DE ENTRADA DE LA API 
 //=======================================
@@ -17,7 +17,7 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddDbContext<AppDbContext>(options =>
 options.UseSqlServer(
     builder.Configuration.GetConnectionString("DefaultConnection")));
-
+builder.Services.AddValidatorsFromAssemblyContaining<CreateProductoDto>();
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.

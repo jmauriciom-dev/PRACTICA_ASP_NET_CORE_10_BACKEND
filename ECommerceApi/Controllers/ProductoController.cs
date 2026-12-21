@@ -4,6 +4,7 @@ using ECommerceApi.Models;
 using ECommerceApi.Data;
 using Microsoft.EntityFrameworkCore;
 using ECommerceApi.DTOs;
+using FluentValidation;
 
 namespace ECommerceApi.Controllers
 {
@@ -12,10 +13,12 @@ namespace ECommerceApi.Controllers
     public class ProductoController : ControllerBase
     {
         private readonly AppDbContext _context;
+        private readonly IValidator<CreateProductoDto> _validator;
 
-        public ProductoController(AppDbContext context)
+        public ProductoController(AppDbContext context, IValidator<CreateProductoDto> validator)
         {
             _context = context;
+            _validator = validator;
         }
 
         [HttpGet]
@@ -59,6 +62,11 @@ namespace ECommerceApi.Controllers
         [HttpPost]
         public async Task<IActionResult> CreateProduct([FromBody] CreateProductoDto dto)
         {
+            var validationResult = await _validator.ValidateAsync(dto);
+            if (!validationResult.IsValid)
+            {
+                return BadRequest(validationResult.ToDictionary());
+            }
             var producto = dto.CrearProducto();
 
             _context.Producto.Add(producto);
