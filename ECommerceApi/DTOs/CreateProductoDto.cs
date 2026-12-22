@@ -19,30 +19,30 @@ namespace ECommerceApi.DTOs
         public int stock { get; set; }
 
 
-        public  Producto CrearProducto()
-        {
-            var producto = new Producto
-            {
-                Nombre = this.Nombre,
-                Descripcion = this.Descripcion,
-                stock = this.stock,
-                Precio = this.Precio
-            };
+        //public  Producto CrearProducto()
+        //{
+        //    var producto = new Producto
+        //    {
+        //        Nombre = this.Nombre,
+        //        Descripcion = this.Descripcion,
+        //        stock = this.stock,
+        //        Precio = this.Precio
+        //    };
 
-            return producto;
+        //    return producto;
 
-        }
+        //}
 
 
-        public void  UpdateProducto(Producto objProducto)
-        {
-            objProducto.Nombre = this.Nombre;
-            objProducto.Descripcion = this.Descripcion;
-            objProducto.stock = this.stock;
-            objProducto.Precio = this.Precio;
+        //public void  UpdateProducto(Producto objProducto)
+        //{
+        //    objProducto.Nombre = this.Nombre;
+        //    objProducto.Descripcion = this.Descripcion;
+        //    objProducto.stock = this.stock;
+        //    objProducto.Precio = this.Precio;
 
            
-        }
+        //}
 
     }
 }
