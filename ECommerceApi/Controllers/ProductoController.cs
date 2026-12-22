@@ -5,6 +5,7 @@ using ECommerceApi.Data;
 using Microsoft.EntityFrameworkCore;
 using ECommerceApi.DTOs;
 using FluentValidation;
+using AutoMapper;
 
 namespace ECommerceApi.Controllers
 {
@@ -14,11 +15,13 @@ namespace ECommerceApi.Controllers
     {
         private readonly AppDbContext _context;
         private readonly IValidator<CreateProductoDto> _validator;
+        private readonly IMapper _mapper;
 
-        public ProductoController(AppDbContext context, IValidator<CreateProductoDto> validator)
+        public ProductoController(AppDbContext context, IValidator<CreateProductoDto> validator, IMapper mapper)
         {
             _context = context;
             _validator = validator;
+            _mapper = mapper;
         }
 
         [HttpGet]
@@ -44,16 +47,16 @@ namespace ECommerceApi.Controllers
         public async Task<IActionResult> GetProductoByID(int id)
         {
 
-            var ObjProductoEnc = await _context.Producto.FindAsync(id);
+            var objProductoEnc = await _context.Producto.FindAsync(id);
 
-            if (ObjProductoEnc == null)
+            if (objProductoEnc == null)
             {
                 return NotFound();
             }
 
-            var result = new ProductoDto(ObjProductoEnc);
+            var result = _mapper.Map<ProductoDto>(objProductoEnc);
 
-            return Ok(ObjProductoEnc);
+            return Ok(objProductoEnc);
 
 
 
@@ -67,12 +70,12 @@ namespace ECommerceApi.Controllers
             {
                 return BadRequest(validationResult.ToDictionary());
             }
-            var producto = dto.CrearProducto();
+            var producto = _mapper.Map<Producto>(dto);
 
             _context.Producto.Add(producto);
             await _context.SaveChangesAsync();
 
-            var result = new ProductoDto(producto);
+            var result = _mapper.Map<ProductoDto>(producto);
 
             return CreatedAtAction(
                 nameof(GetProductoByID),
@@ -87,6 +90,11 @@ namespace ECommerceApi.Controllers
         public async Task<IActionResult> UpdateProduct(int id, [FromBody] CreateProductoDto dto)
         {
 
+            var resultValid  = await _validator.ValidateAsync(dto);
+            if (!resultValid.IsValid)
+            {
+                return BadRequest(resultValid.ToDictionary());
+            }
 
             var objProductoEnc = await _context.Producto.FindAsync(id);
 
@@ -96,11 +104,12 @@ namespace ECommerceApi.Controllers
                 return NotFound();
             }
 
-            dto.UpdateProducto(objProductoEnc);
+
+            _mapper.Map(dto, objProductoEnc);
 
             await _context.SaveChangesAsync();
 
-            var result = new ProductoDto(objProductoEnc);
+            var result = _mapper.Map<ProductoDto>(objProductoEnc);
 
             return Ok(result);
 

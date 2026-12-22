@@ -2,6 +2,8 @@ using ECommerceApi.Data;
 using Microsoft.EntityFrameworkCore;
 using FluentValidation;
 using ECommerceApi.DTOs;
+using ECommerceApi.Mappings;
+
 //=======================================
 // PUNTO DE ENTRADA DE LA API 
 //=======================================
@@ -18,6 +20,8 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 options.UseSqlServer(
     builder.Configuration.GetConnectionString("DefaultConnection")));
 builder.Services.AddValidatorsFromAssemblyContaining<CreateProductoDto>();
+builder.Services.AddAutoMapper(cfg => { },
+    typeof(ProductoProfile));
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.

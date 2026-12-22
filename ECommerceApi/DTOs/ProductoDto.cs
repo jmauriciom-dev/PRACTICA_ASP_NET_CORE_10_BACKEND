@@ -23,15 +23,15 @@ namespace ECommerceApi.DTOs
 
         }
 
-        public ProductoDto(Producto objProducto)
-        {
-            this.Id = objProducto.Id;
-            this.Nombre = objProducto.Nombre;
-            this.Descripcion = objProducto.Descripcion;
-            this.Precio = objProducto.Precio;
-            this.stock = objProducto.stock;
+        //public ProductoDto(Producto objProducto)
+        //{
+        //    this.Id = objProducto.Id;
+        //    this.Nombre = objProducto.Nombre;
+        //    this.Descripcion = objProducto.Descripcion;
+        //    this.Precio = objProducto.Precio;
+        //    this.stock = objProducto.stock;
 
-        }
+        //}
 
 
 
