@@ -3,7 +3,9 @@ using Microsoft.EntityFrameworkCore;
 using FluentValidation;
 using ECommerceApi.DTOs;
 using ECommerceApi.Mappings;
-
+using ECommerceApi.Services;
+using ECommerceApi.Services.Interfaces;
+using ECommerceApi.Middleware;
 //=======================================
 // PUNTO DE ENTRADA DE LA API 
 //=======================================
@@ -14,7 +16,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at 
-builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddEndpointsApiExplorer(); 
 builder.Services.AddSwaggerGen();
 builder.Services.AddDbContext<AppDbContext>(options =>
 options.UseSqlServer(
@@ -22,8 +24,10 @@ options.UseSqlServer(
 builder.Services.AddValidatorsFromAssemblyContaining<CreateProductoDto>();
 builder.Services.AddAutoMapper(cfg => { },
     typeof(ProductoProfile));
+builder.Services.AddScoped<IProductoservice, ProductoService>();
 var app = builder.Build();
 
+app.UseMiddleware<ExceptionHandlingMiddleware>();  
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
