@@ -6,6 +6,8 @@ using Microsoft.EntityFrameworkCore;
 using ECommerceApi.DTOs;
 using FluentValidation;
 using AutoMapper;
+using ECommerceApi.Services;
+using ECommerceApi.Services.Interfaces;
 
 namespace ECommerceApi.Controllers
 {
@@ -13,30 +15,21 @@ namespace ECommerceApi.Controllers
     [ApiController]
     public class ProductoController : ControllerBase
     {
-        private readonly AppDbContext _context;
+        // private readonly AppDbContext _context;
         private readonly IValidator<CreateProductoDto> _validator;
-        private readonly IMapper _mapper;
+        //private readonly IMapper _mapper;
+        private readonly IProductoservice _productoService;
 
-        public ProductoController(AppDbContext context, IValidator<CreateProductoDto> validator, IMapper mapper)
+        public ProductoController(IValidator<CreateProductoDto> validator, IProductoservice productoService)
         {
-            _context = context;
+            _productoService = productoService;
             _validator = validator;
-            _mapper = mapper;
         }
 
         [HttpGet]
         public async Task<IActionResult> GetProductos()
         {
-            var productos = await _context.Producto.ToListAsync();
-
-            var result = productos.Select(p =>
-            new ProductoDto
-            {
-                Id = p.Id,
-                Nombre = p.Nombre,
-                Descripcion = p.Descripcion,
-                Precio = p.Precio
-            });
+            var productos = await _productoService.GetAllProductsAsync();
 
             return Ok(productos);
 
@@ -47,16 +40,14 @@ namespace ECommerceApi.Controllers
         public async Task<IActionResult> GetProductoByID(int id)
         {
 
-            var objProductoEnc = await _context.Producto.FindAsync(id);
+            var objProductoEncDto = await _productoService.GetProductByIdAsync(id);
 
-            if (objProductoEnc == null)
+            if (objProductoEncDto == null)
             {
                 return NotFound();
             }
 
-            var result = _mapper.Map<ProductoDto>(objProductoEnc);
-
-            return Ok(objProductoEnc);
+            return Ok(objProductoEncDto);
 
 
 
@@ -70,17 +61,13 @@ namespace ECommerceApi.Controllers
             {
                 return BadRequest(validationResult.ToDictionary());
             }
-            var producto = _mapper.Map<Producto>(dto);
 
-            _context.Producto.Add(producto);
-            await _context.SaveChangesAsync();
-
-            var result = _mapper.Map<ProductoDto>(producto);
+            var producto = await _productoService.CreateProductAsync(dto);
 
             return CreatedAtAction(
                 nameof(GetProductoByID),
-                new { id = result.Id },
-                result
+                new { id = producto.Id },
+                producto
                 );
 
         }
@@ -89,29 +76,20 @@ namespace ECommerceApi.Controllers
         [HttpPut("{id}")]
         public async Task<IActionResult> UpdateProduct(int id, [FromBody] CreateProductoDto dto)
         {
-
-            var resultValid  = await _validator.ValidateAsync(dto);
+            var resultValid = await _validator.ValidateAsync(dto);
             if (!resultValid.IsValid)
             {
                 return BadRequest(resultValid.ToDictionary());
             }
 
-            var objProductoEnc = await _context.Producto.FindAsync(id);
+            var objProducto = await _productoService.UpdateProductAsync(id, dto);
 
-
-            if (objProductoEnc == null)
+            if (objProducto == null)
             {
                 return NotFound();
             }
 
-
-            _mapper.Map(dto, objProductoEnc);
-
-            await _context.SaveChangesAsync();
-
-            var result = _mapper.Map<ProductoDto>(objProductoEnc);
-
-            return Ok(result);
+            return Ok(objProducto);
 
         }
 
@@ -124,20 +102,25 @@ namespace ECommerceApi.Controllers
                 return NotFound();
             }
 
-            var productDelete = await _context.Producto.FindAsync(id);
+            var result = await _productoService.DeleteProductAsync(id);
 
 
-            if (productDelete == null)
+            if (result == false)
             {
                 return NotFound();
             }
-            _context.Producto.Remove(productDelete);
-            await _context.SaveChangesAsync();
 
             return NoContent();
 
 
         }
+
+
+        //[HttpGet("Test-Error")]
+        //public IActionResult TestError()
+        //{
+        //    throw new Exception("This is a test Exception from products controller");
+        //}
 
 
 

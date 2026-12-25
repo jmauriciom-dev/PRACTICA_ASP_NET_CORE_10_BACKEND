@@ -18,10 +18,10 @@ namespace ECommerceApi.DTOs
         [Range(0, int.MaxValue)]
         public int stock { get; set; }
 
-        public ProductoDto()
-        {
+        //public ProductoDto()
+        //{
 
-        }
+        //}
 
         //public ProductoDto(Producto objProducto)
         //{
