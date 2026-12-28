@@ -8,6 +8,7 @@ using FluentValidation;
 using AutoMapper;
 using ECommerceApi.Services;
 using ECommerceApi.Services.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 
 namespace ECommerceApi.Controllers
 {
@@ -27,11 +28,18 @@ namespace ECommerceApi.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetProductos()
+        public async Task<IActionResult> GetProductos([FromQuery] ProductQueryParameters query)
         {
-            var productos = await _productoService.GetAllProductsAsync();
+            var (data, totalCount) = await _productoService.GetAllProductsAsync(query);
+            var response = new
+            {
+                data,
+                totalCount,
+                query.Page,
+                query.PageSize
+            };
 
-            return Ok(productos);
+            return Ok(response);
 
         }
 
@@ -53,6 +61,7 @@ namespace ECommerceApi.Controllers
 
         }
 
+        [Authorize]
         [HttpPost]
         public async Task<IActionResult> CreateProduct([FromBody] CreateProductoDto dto)
         {
@@ -72,7 +81,7 @@ namespace ECommerceApi.Controllers
 
         }
 
-
+        [Authorize]
         [HttpPut("{id}")]
         public async Task<IActionResult> UpdateProduct(int id, [FromBody] CreateProductoDto dto)
         {
@@ -93,6 +102,7 @@ namespace ECommerceApi.Controllers
 
         }
 
+        [Authorize]
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteProduct(int id)
         {

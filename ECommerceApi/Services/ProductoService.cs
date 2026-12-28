@@ -4,6 +4,7 @@ using ECommerceApi.Services.Interfaces;
 using ECommerceApi.DTOs;
 using ECommerceApi.Data;
 using ECommerceApi.Models;
+using System.Linq;
 
 namespace ECommerceApi.Services
 {
@@ -19,12 +20,44 @@ namespace ECommerceApi.Services
         }
 
 
-        public async Task<IEnumerable<ProductoDto>> GetAllProductsAsync()
+        public async Task<(IEnumerable<ProductoDto> Data, int TotalCount)> GetAllProductsAsync(ProductQueryParameters query)
         {
-            var productos = await _context.Producto.ToListAsync();
+            var productosQuery =  _context.Producto.AsQueryable();
 
-            return _mapper.Map<IEnumerable<ProductoDto>>(productos);
+            if (!string.IsNullOrWhiteSpace(query.Searsh))
+            {
+                productosQuery = productosQuery.Where(p => p.Nombre.Contains(query.Searsh));
+            }
+            if (query.MaxPrice.HasValue)
+            {
+                productosQuery = productosQuery.Where(p => p.Precio <= query.MaxPrice);
+            }
 
+            if (query.MinPrice.HasValue)
+            {
+                productosQuery = productosQuery.Where(p => p.Precio >= query.MinPrice);
+            }
+            var TotalCount = await productosQuery.CountAsync();
+
+            productosQuery = query.SortBy?.ToLower() switch
+            {
+                "precio" => query.Descending
+                    ? productosQuery.OrderByDescending(p => p.Precio)
+                    : productosQuery.OrderBy(p => p.Precio),
+                "nombre" => query.Descending
+                   ? productosQuery.OrderByDescending(p => p.Nombre)
+                   : productosQuery.OrderBy(p => p.Nombre),
+                   _ => productosQuery.OrderBy(p => p.Id)
+            };
+            var products = await productosQuery
+                .Skip((query.Page - 1) * query.PageSize)
+                .Take(query.PageSize)
+                .ToListAsync();
+
+            var data = _mapper.Map<IEnumerable<ProductoDto>>(products);
+
+            return (data, TotalCount);
+            
          }
 
         public async Task<ProductoDto?> GetProductByIdAsync(int id)

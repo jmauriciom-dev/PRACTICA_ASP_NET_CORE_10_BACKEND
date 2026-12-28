@@ -10,6 +10,7 @@ namespace ECommerceApi.Data
         }
 
         public DbSet<Producto> Producto => Set<Producto>();
+        public DbSet<User> User { get; set; }
 
     }
 }
